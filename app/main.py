@@ -1,17 +1,21 @@
 
 import os
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
+from fastapi.openapi.docs import get_swagger_ui_html, get_redoc_html
 from sqlalchemy import func
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.status import HTTP_303_SEE_OTHER
+
+from dotenv import load_dotenv
 
 from app.database import Base, engine, SessionLocal
 
 from app.models.product import Product
 from app.models.customer import Customer
-from app.models.order import Order, OrderItem
+from app.models.order import Order
 from app.models.user import User
 
 from app.routers.products import router as products_router
@@ -19,15 +23,17 @@ from app.routers.customers import router as customers_router
 from app.routers.orders import router as orders_router
 from app.routers.reports import router as reports_router
 from app.routers.auth import router as auth_router
-from dotenv import load_dotenv
+
 load_dotenv()
 
 app = FastAPI(
     title="StockMaster",
     description="Stok ve Sipariş Yönetim Sistemi",
-    version="1.0.0"
+    version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None
 )
-
 
 app.add_middleware(
     SessionMiddleware,
@@ -35,7 +41,6 @@ app.add_middleware(
     same_site="lax",
     https_only=False
 )
-
 
 templates = Jinja2Templates(directory="app/templates")
 
@@ -52,6 +57,36 @@ app.include_router(auth_router)
 Base.metadata.create_all(bind=engine)
 
 
+# Mevcut veritabanına role sütununu ekle (yoksa)
+from sqlalchemy import inspect, text
+
+def ensure_role_column():
+    columns = [
+        column["name"]
+        for column in inspect(engine).get_columns("users")
+    ]
+
+    with engine.begin() as connection:
+        if "role" not in columns:
+            connection.execute(
+                text(
+                    "ALTER TABLE users "
+                    "ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'user'"
+                )
+            )
+
+        # Mevcut yönetici hesabını koru
+        connection.execute(
+            text(
+                "UPDATE users SET role = 'admin' "
+                "WHERE username = 'ege'"
+            )
+        )
+
+
+ensure_role_column()
+
+
 # Giriş yapan kullanıcıyı kontrol et
 def get_logged_in_user(request: Request, db):
     user_id = request.session.get("user_id")
@@ -59,7 +94,9 @@ def get_logged_in_user(request: Request, db):
     if not user_id:
         return None
 
-    user = db.query(User).filter(User.id == user_id).first()
+    user = db.query(User).filter(
+        User.id == user_id
+    ).first()
 
     if not user:
         request.session.clear()
@@ -68,7 +105,69 @@ def get_logged_in_user(request: Request, db):
     return user
 
 
-# Ana yönetim paneli
+# Yönetici kontrolü
+def require_admin_page(request: Request):
+    db = SessionLocal()
+
+    try:
+        user = get_logged_in_user(request, db)
+
+        if not user:
+            return None, RedirectResponse(
+                url="/login",
+                status_code=HTTP_303_SEE_OTHER
+            )
+
+        if user.role != "admin":
+            return None, RedirectResponse(
+                url="/my-orders",
+                status_code=HTTP_303_SEE_OTHER
+            )
+
+        return user, None
+
+    finally:
+        db.close()
+
+
+# API dokümantasyonu - yalnızca yönetici
+@app.get("/docs", include_in_schema=False)
+def custom_swagger_docs(request: Request):
+    user, response = require_admin_page(request)
+
+    if response:
+        return response
+
+    return get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title="StockMaster API Yönetimi"
+    )
+
+
+@app.get("/redoc", include_in_schema=False)
+def custom_redoc_docs(request: Request):
+    user, response = require_admin_page(request)
+
+    if response:
+        return response
+
+    return get_redoc_html(
+        openapi_url="/openapi.json",
+        title="StockMaster API Dokümantasyonu"
+    )
+
+
+@app.get("/openapi.json", include_in_schema=False)
+def custom_openapi(request: Request):
+    user, response = require_admin_page(request)
+
+    if response:
+        return response
+
+    return JSONResponse(app.openapi())
+
+
+# Ana sayfa
 @app.get("/")
 def dashboard(request: Request):
     db = SessionLocal()
@@ -77,10 +176,10 @@ def dashboard(request: Request):
         user = get_logged_in_user(request, db)
 
         if not user:
-            return RedirectResponse(
-                url="/login",
-                status_code=303
-            )
+            return RedirectResponse("/login", status_code=303)
+
+        if user.role != "admin":
+            return RedirectResponse("/my-orders", status_code=303)
 
         total_products = db.query(
             func.count(Product.id)
@@ -136,69 +235,65 @@ def dashboard(request: Request):
         db.close()
 
 
-# Ürün yönetimi sayfası
+# Ürün yönetimi
 @app.get("/product-management")
 def product_management(request: Request):
-    db = SessionLocal()
+    user, response = require_admin_page(request)
 
-    try:
-        user = get_logged_in_user(request, db)
+    if response:
+        return response
 
-        if not user:
-            return RedirectResponse("/login", status_code=303)
-
-        return templates.TemplateResponse(
-            "products.html",
-            {"request": request, "user": user}
-        )
-
-    finally:
-        db.close()
+    return templates.TemplateResponse(
+        "products.html",
+        {"request": request, "user": user}
+    )
 
 
-# Müşteri yönetimi sayfası
+# Müşteri yönetimi
 @app.get("/customer-management")
 def customer_management(request: Request):
-    db = SessionLocal()
+    user, response = require_admin_page(request)
 
-    try:
-        user = get_logged_in_user(request, db)
+    if response:
+        return response
 
-        if not user:
-            return RedirectResponse("/login", status_code=303)
-
-        return templates.TemplateResponse(
-            "customers.html",
-            {"request": request, "user": user}
-        )
-
-    finally:
-        db.close()
+    return templates.TemplateResponse(
+        "customers.html",
+        {"request": request, "user": user}
+    )
 
 
-# Sipariş yönetimi sayfası
+# Sipariş yönetimi - yönetici
 @app.get("/order-management")
 def order_management(request: Request):
-    db = SessionLocal()
+    user, response = require_admin_page(request)
 
-    try:
-        user = get_logged_in_user(request, db)
+    if response:
+        return response
 
-        if not user:
-            return RedirectResponse("/login", status_code=303)
-
-        return templates.TemplateResponse(
-            "orders.html",
-            {"request": request, "user": user}
-        )
-
-    finally:
-        db.close()
+    return templates.TemplateResponse(
+        "orders.html",
+        {"request": request, "user": user}
+    )
 
 
-# Raporlar sayfası
+# Raporlar
 @app.get("/reports-page")
 def reports_page(request: Request):
+    user, response = require_admin_page(request)
+
+    if response:
+        return response
+
+    return templates.TemplateResponse(
+        "reports.html",
+        {"request": request, "user": user}
+    )
+
+
+# Müşteri sipariş takip sayfası
+@app.get("/my-orders")
+def my_orders_page(request: Request):
     db = SessionLocal()
 
     try:
@@ -207,8 +302,11 @@ def reports_page(request: Request):
         if not user:
             return RedirectResponse("/login", status_code=303)
 
+        if user.role == "admin":
+            return RedirectResponse("/", status_code=303)
+
         return templates.TemplateResponse(
-            "reports.html",
+            "my_orders.html",
             {"request": request, "user": user}
         )
 

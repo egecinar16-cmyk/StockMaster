@@ -10,7 +10,7 @@ from app.core.security import hash_password, verify_password
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-# Kullanıcı kaydı
+# Yeni kullanıcı kaydı
 @router.post("/register")
 def register(
     username: str = Form(...),
@@ -47,7 +47,8 @@ def register(
     user = User(
         username=username,
         email=email,
-        hashed_password=hash_password(password)
+        hashed_password=hash_password(password),
+        role="user"
     )
 
     try:
@@ -68,7 +69,7 @@ def register(
     }
 
 
-# Kullanıcı girişi ve oturum başlatma
+# Kullanıcı girişi
 @router.post("/login")
 def login(
     request: Request,
@@ -90,13 +91,13 @@ def login(
         )
 
     request.session.clear()
-
     request.session["user_id"] = user.id
     request.session["username"] = user.username
 
     return {
         "message": "Giriş başarılı!",
-        "username": user.username
+        "username": user.username,
+        "role": user.role
     }
 
 

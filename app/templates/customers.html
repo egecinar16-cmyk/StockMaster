@@ -4,378 +4,968 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Müşteri Yönetimi | StockMaster</title>
+    <title>StockMaster | Müşteriler</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
+        :root {
+            --navy: #111c35;
+            --navy-light: #1b2948;
+            --blue: #4776f5;
+            --blue-light: #edf2ff;
+            --bg: #f5f7fb;
+            --text: #182238;
+            --muted: #8791a5;
+            --border: #e9edf4;
+            --white: #ffffff;
+            --green: #16a36a;
+            --red: #e65353;
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            background: #f4f6fb;
-            padding: 35px;
-            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
         }
 
-        .container {
-            max-width: 1200px;
-            margin: auto;
+        button, input { font: inherit; }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--navy);
+            color: white;
+            padding: 28px 17px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
         }
 
-        .header {
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px;
+            margin-bottom: 45px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--blue);
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .brand-name { font-size: 20px; font-weight: 800; letter-spacing: -.5px; }
+
+        .menu-label {
+            color: #7886a3;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 0 13px;
+            margin-bottom: 13px;
+        }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 7px; }
+
+        .nav-link {
+            color: #aab5ca;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background .25s ease, color .25s ease, transform .25s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--navy-light);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .nav-link.active {
+            background: #293e70;
+            color: white;
+            font-weight: 800;
+            box-shadow: inset 3px 0 0 #6b96ff;
+        }
+
+        .nav-icon { width: 21px; text-align: center; font-size: 17px; }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #2a3650;
+            padding: 18px 8px 0;
+        }
+
+        .user-info { display: flex; align-items: center; gap: 10px; }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            background: #344a76;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            color: white;
+        }
+
+        .user-name { font-size: 12px; font-weight: 700; }
+        .user-role { font-size: 10px; color: #8c9ab5; margin-top: 4px; }
+
+        .main {
+            margin-left: 255px;
+            padding: 35px 42px;
+            animation: pageIn .45s ease both;
+        }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-            gap: 15px;
+            margin-bottom: 32px;
         }
 
-        h1 {
-            font-size: 28px;
-        }
+        .breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 9px; }
+        h1 { font-size: 26px; font-weight: 800; letter-spacing: -.8px; }
+        .subtitle { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-        .back {
-            text-decoration: none;
-            color: white;
-            background: #334155;
-            padding: 11px 18px;
-            border-radius: 8px;
-        }
-
-        .card {
+        .date-label {
             background: white;
-            padding: 25px;
-            border-radius: 14px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            padding: 11px 15px;
+            border-radius: 10px;
+            color: #68748a;
+            font-size: 11px;
         }
 
-        h2 {
-            margin-bottom: 20px;
-            font-size: 19px;
-        }
-
-        .form-grid {
+        .stats {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
         }
 
-        input, textarea {
+        .stat-card, .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            box-shadow: 0 3px 15px rgba(25, 42, 75, .025);
+        }
+
+        .stat-card {
+            padding: 22px;
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(25, 42, 75, .08);
+        }
+
+        .stat-top { display: flex; justify-content: space-between; align-items: center; }
+        .stat-title { color: var(--muted); font-size: 11px; font-weight: 600; }
+
+        .stat-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            background: var(--blue-light);
+        }
+
+        .stat-number { font-size: 27px; font-weight: 800; margin-top: 16px; }
+        .stat-note { font-size: 10px; color: var(--muted); margin-top: 5px; }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel { padding: 23px; min-width: 0; }
+        .panel-heading { margin-bottom: 22px; }
+        .panel-heading h2 { font-size: 15px; font-weight: 800; }
+        .panel-heading p { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+        .form-group { margin-bottom: 16px; }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #48546a;
+        }
+
+        .form-group input {
             width: 100%;
-            padding: 13px;
-            border: 1px solid #dbe1ea;
-            border-radius: 8px;
-            font-size: 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px;
+            font-size: 12px;
+            outline: none;
+            transition: border .2s, box-shadow .2s;
+            background: #fbfcfe;
         }
 
-        textarea {
-            grid-column: 1 / -1;
-            resize: vertical;
+        .form-group input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(71, 118, 245, .1);
+            background: white;
         }
 
-        button {
+        .primary-btn {
             border: none;
-            padding: 11px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .add-btn {
-            background: #2563eb;
+            border-radius: 9px;
+            padding: 13px 17px;
+            background: var(--blue);
             color: white;
-            margin-top: 15px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: .25s;
         }
 
-        .edit-btn {
-            background: #e0e7ff;
-            color: #3730a3;
-            margin-right: 5px;
+        .primary-btn:hover {
+            background: #315fe0;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(71, 118, 245, .23);
         }
 
-        .delete-btn {
-            background: #fee2e2;
-            color: #b91c1c;
+        .primary-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
         }
+
+        .submit-btn { width: 100%; margin-top: 5px; }
+
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-box { position: relative; width: 230px; }
+
+        .search-box input {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px 12px 11px 35px;
+            outline: none;
+            font-size: 11px;
+            background: #fbfcfe;
+        }
+
+        .search-box input:focus { border-color: var(--blue); }
+        .search-icon { position: absolute; left: 12px; top: 10px; color: #98a2b4; }
+
+        .table-wrap { overflow-x: auto; }
 
         table {
             width: 100%;
             border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 15px 12px;
-            text-align: left;
-            border-bottom: 1px solid #edf0f5;
+            min-width: 540px;
         }
 
         th {
-            color: #64748b;
-            font-size: 13px;
+            text-align: left;
+            font-size: 10px;
+            color: #98a2b4;
+            font-weight: 700;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
         }
 
         td {
-            font-size: 14px;
+            padding: 15px 10px;
+            border-bottom: 1px solid #f0f2f6;
+            font-size: 11px;
+            color: #536077;
         }
 
-        .message {
-            margin-top: 15px;
-            font-size: 14px;
+        tbody tr { transition: background .2s; }
+        tbody tr:hover { background: #f8faff; }
+
+        .customer-cell { display: flex; align-items: center; gap: 10px; }
+
+        .customer-avatar {
+            width: 33px;
+            height: 33px;
+            border-radius: 10px;
+            background: #edf2ff;
+            color: #4776f5;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .customer-name { font-weight: 700; color: #253149; }
+        .action-buttons { display: flex; gap: 5px; flex-wrap: wrap; }
+
+        .action-btn {
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 7px;
+            padding: 7px 9px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: .2s;
+        }
+
+        .action-btn:hover { background: var(--blue-light); border-color: #d5e0ff; }
+        .delete-btn:hover { background: #fff0f0; border-color: #ffd7d7; }
+
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            padding: 35px 10px;
+            font-size: 12px;
+        }
+
+        .message { font-size: 11px; margin-top: 12px; min-height: 15px; }
+        .message.error { color: var(--red); }
+        .message.success { color: var(--green); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            background: rgba(12, 22, 42, .55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show { display: flex; animation: fadeIn .2s ease; }
+
+        .modal {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            animation: modalIn .25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(12px) scale(.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal h2 { font-size: 17px; margin-bottom: 7px; }
+        .modal-description { color: var(--muted); font-size: 11px; margin-bottom: 20px; }
+
+        .modal-actions { display: flex; gap: 9px; margin-top: 15px; }
+
+        .secondary-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .modal .primary-btn { flex: 1; }
+        .danger-btn { background: var(--red); }
+        .danger-btn:hover { background: #d63e3e; }
+
+        @media (max-width: 1100px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(3, 1fr); }
         }
 
         @media (max-width: 700px) {
-            body {
-                padding: 15px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            textarea {
-                grid-column: auto;
-            }
-
-            .table-wrapper {
-                overflow-x: auto;
-            }
+            .sidebar { width: 72px; padding: 22px 9px; }
+            .brand { padding: 0; justify-content: center; }
+            .brand-name, .menu-label, .nav-text, .sidebar-bottom .user-details { display: none; }
+            .nav-link { justify-content: center; padding: 14px 5px; }
+            .nav-icon { font-size: 19px; }
+            .sidebar-bottom { padding: 15px 0 0; }
+            .user-info { justify-content: center; }
+            .main { margin-left: 72px; padding: 25px 16px; }
+            .stats { grid-template-columns: 1fr; gap: 10px; }
+            .topbar { align-items: flex-start; }
+            .date-label { display: none; }
+            .table-toolbar { align-items: flex-start; flex-direction: column; }
+            .search-box { width: 100%; }
         }
     </style>
 </head>
 
 <body>
-<div class="container">
 
-    <div class="header">
-        <div>
-            <h1>Müşteri Yönetimi</h1>
-            <p style="color:#64748b; margin-top:8px;">
-                Müşterilerini görüntüle ve yönet.
-            </p>
-        </div>
-
-        <a href="/" class="back">← Ana Panele Dön</a>
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-name">StockMaster</div>
     </div>
 
-    <div class="card">
-        <h2>Yeni Müşteri Ekle</h2>
+    <div class="menu-label">ANA MENÜ</div>
 
-        <form id="customerForm">
-            <div class="form-grid">
-                <input type="text" name="full_name"
-                       placeholder="Ad Soyad" required>
+    <nav class="nav-menu">
+        <a href="/" class="nav-link">
+            <span class="nav-icon">▦</span><span class="nav-text">Genel Bakış</span>
+        </a>
+        <a href="/product-management" class="nav-link">
+            <span class="nav-icon">▣</span><span class="nav-text">Ürünler</span>
+        </a>
+        <a href="/customer-management" class="nav-link active">
+            <span class="nav-icon">♙</span><span class="nav-text">Müşteriler</span>
+        </a>
+        <a href="/order-management" class="nav-link">
+            <span class="nav-icon">▤</span><span class="nav-text">Siparişler</span>
+        </a>
+        <a href="/reports-page" class="nav-link">
+            <span class="nav-icon">▥</span><span class="nav-text">Raporlar</span>
+        </a>
+    </nav>
 
-                <input type="email" name="email"
-                       placeholder="E-posta">
+    <div class="sidebar-bottom">
+        <div class="user-info">
+            <div class="avatar" id="userAvatar">U</div>
+            <div class="user-details">
+                <div class="user-name" id="username">{{ user.username }}</div>
+                <div class="user-role">Yönetici hesabı</div>
+            </div>
+        </div>
+    </div>
+</aside>
 
-                <input type="text" name="phone"
-                       placeholder="Telefon">
+<main class="main">
+    <header class="topbar">
+        <div>
+            <div class="breadcrumb">Yönetim Paneli / Müşteriler</div>
+            <h1>Müşteri Yönetimi</h1>
+            <p class="subtitle">Müşterilerinizi görüntüleyin ve bilgilerini yönetin.</p>
+        </div>
+        <div class="date-label" id="currentDate"></div>
+    </header>
 
-                <textarea name="address"
-                          placeholder="Adres"
-                          rows="3"></textarea>
+    <section class="stats">
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-title">TOPLAM MÜŞTERİ</span>
+                <span class="stat-icon">♙</span>
+            </div>
+            <div class="stat-number" id="totalCustomers">0</div>
+            <div class="stat-note">Kayıtlı müşteri sayısı</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-title">E-POSTA BİLGİSİ</span>
+                <span class="stat-icon">✉</span>
+            </div>
+            <div class="stat-number" id="emailCustomers">0</div>
+            <div class="stat-note">E-posta adresi kayıtlı müşteri</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-title">TELEFON BİLGİSİ</span>
+                <span class="stat-icon">☎</span>
+            </div>
+            <div class="stat-number" id="phoneCustomers">0</div>
+            <div class="stat-note">Telefon numarası kayıtlı müşteri</div>
+        </div>
+    </section>
+
+    <section class="content-grid">
+        <div class="panel">
+            <div class="panel-heading">
+                <h2 id="formTitle">Yeni Müşteri Ekle</h2>
+                <p>Müşteri bilgilerini aşağıya girin.</p>
             </div>
 
-            <button type="submit" class="add-btn">
-                + Müşteri Ekle
-            </button>
+            <form id="customerForm">
+                <input type="hidden" id="customerId">
+
+                <div class="form-group">
+                    <label for="full_name">Ad Soyad *</label>
+                    <input type="text" id="full_name" name="full_name" placeholder="Örn. Ahmet Yılmaz" required maxlength="150">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-posta</label>
+                    <input type="email" id="email" name="email" placeholder="ornek@mail.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Telefon</label>
+                    <input type="text" id="phone" name="phone" placeholder="05XX XXX XX XX">
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Adres</label>
+                    <input type="text" id="address" name="address" placeholder="Müşteri adresi">
+                </div>
+
+                <button type="submit" class="primary-btn submit-btn" id="submitButton">+ Müşteri Ekle</button>
+                <button type="button" class="secondary-btn" id="cancelEdit" style="display:none;width:100%;margin-top:9px;" onclick="resetForm()">Vazgeç</button>
+                <div id="formMessage" class="message"></div>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>Müşteri Listesi</h2>
+                <p>Kayıtlı müşterilerinizi buradan yönetin.</p>
+            </div>
+
+            <div class="table-toolbar">
+                <div style="font-size:12px;font-weight:700;">Tüm Müşteriler</div>
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input type="text" id="searchInput" placeholder="Müşteri ara...">
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>MÜŞTERİ</th>
+                            <th>E-POSTA</th>
+                            <th>TELEFON</th>
+                            <th>İŞLEMLER</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerTable">
+                        <tr><td colspan="4" class="empty-state">Müşteriler yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="listMessage" class="message"></div>
+        </div>
+    </section>
+</main>
+
+<!-- Müşteri hesabı oluşturma penceresi -->
+<div class="modal-overlay" id="accountModal">
+    <div class="modal">
+        <h2>Müşteri Hesabı Oluştur</h2>
+        <p class="modal-description">
+            Müşterinin giriş yapabilmesi için kullanıcı adı ve şifre belirleyin.
+        </p>
+
+        <form id="accountForm">
+            <input type="hidden" id="accountCustomerId">
+
+            <div class="form-group">
+                <label for="accountUsername">Kullanıcı Adı</label>
+                <input type="text" id="accountUsername" minlength="3" maxlength="100" required placeholder="Kullanıcı adı">
+            </div>
+
+            <div class="form-group">
+                <label for="accountPassword">Şifre</label>
+                <input type="password" id="accountPassword" minlength="8" required placeholder="En az 8 karakter">
+            </div>
+
+            <div id="accountMessage" class="message"></div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-btn" onclick="closeAccountModal()">Vazgeç</button>
+                <button type="submit" class="primary-btn" id="accountSubmit">Hesap Oluştur</button>
+            </div>
         </form>
-
-        <p id="message" class="message"></p>
     </div>
+</div>
 
-    <div class="card">
-        <h2>Kayıtlı Müşteriler</h2>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Ad Soyad</th>
-                        <th>E-posta</th>
-                        <th>Telefon</th>
-                        <th>Adres</th>
-                        <th>İşlemler</th>
-                    </tr>
-                </thead>
-
-                <tbody id="customerTable">
-                    <tr>
-                        <td colspan="6">Müşteriler yükleniyor...</td>
-                    </tr>
-                </tbody>
-            </table>
+<!-- Müşteri silme penceresi -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <h2>Müşteriyi silmek istiyor musunuz?</h2>
+        <p class="modal-description">Bu işlem geri alınamaz. Müşteri kaydı silinecektir.</p>
+        <div class="modal-actions">
+            <button class="secondary-btn" onclick="closeDeleteModal()">Vazgeç</button>
+            <button class="primary-btn danger-btn" id="confirmDelete">Evet, Sil</button>
         </div>
     </div>
-
 </div>
 
 <script>
-    const API_URL = "/customers/";
+    let customers = [];
+    let deletingCustomerId = null;
 
-    const customerForm = document.getElementById("customerForm");
-    const customerTable = document.getElementById("customerTable");
-    const message = document.getElementById("message");
+    const table = document.getElementById("customerTable");
+    const form = document.getElementById("customerForm");
+
+    document.getElementById("currentDate").textContent =
+        new Intl.DateTimeFormat("tr-TR", {
+            day: "numeric", month: "long", year: "numeric"
+        }).format(new Date());
+
+    const username = document.getElementById("username").textContent.trim();
+    document.getElementById("userAvatar").textContent =
+        username ? username.charAt(0).toUpperCase() : "U";
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#039;"
+        })[char]);
+    }
 
     async function loadCustomers() {
         try {
-            const response = await fetch(API_URL);
+            const response = await fetch("/customers/");
+
+            if (response.status === 401) {
+                window.location.href = "/login";
+                return;
+            }
 
             if (!response.ok) {
                 throw new Error("Müşteriler alınamadı.");
             }
 
-            const customers = await response.json();
-
-            customerTable.innerHTML = "";
-
-            if (customers.length === 0) {
-                customerTable.innerHTML =
-                    '<tr><td colspan="6">Henüz müşteri bulunmuyor.</td></tr>';
-                return;
-            }
-
-            customers.forEach(customer => {
-                const row = document.createElement("tr");
-
-                const values = [
-                    customer.id,
-                    customer.full_name,
-                    customer.email || "-",
-                    customer.phone || "-",
-                    customer.address || "-"
-                ];
-
-                values.forEach(value => {
-                    const cell = document.createElement("td");
-                    cell.textContent = value;
-                    row.appendChild(cell);
-                });
-
-                const actions = document.createElement("td");
-
-                const editButton = document.createElement("button");
-                editButton.textContent = "Düzenle";
-                editButton.className = "edit-btn";
-                editButton.addEventListener("click", () => editCustomer(customer));
-
-                const deleteButton = document.createElement("button");
-                deleteButton.textContent = "Sil";
-                deleteButton.className = "delete-btn";
-                deleteButton.addEventListener("click", () => deleteCustomer(customer.id));
-
-                actions.appendChild(editButton);
-                actions.appendChild(deleteButton);
-                row.appendChild(actions);
-
-                customerTable.appendChild(row);
-            });
+            customers = await response.json();
+            updateStats();
+            renderCustomers();
 
         } catch (error) {
-            customerTable.innerHTML =
-                '<tr><td colspan="6">Müşteriler yüklenemedi.</td></tr>';
-            message.textContent = error.message;
+            table.innerHTML = '<tr><td colspan="4" class="empty-state">Müşteriler yüklenirken hata oluştu.</td></tr>';
+            showListMessage(error.message, "error");
         }
     }
 
-    customerForm.addEventListener("submit", async function(event) {
+    function updateStats() {
+        document.getElementById("totalCustomers").textContent = customers.length;
+
+        document.getElementById("emailCustomers").textContent =
+            customers.filter(c => c.email && c.email.trim()).length;
+
+        document.getElementById("phoneCustomers").textContent =
+            customers.filter(c => c.phone && c.phone.trim()).length;
+    }
+
+    function renderCustomers() {
+        const search = document.getElementById("searchInput").value.toLocaleLowerCase("tr-TR");
+
+        const filtered = customers.filter(customer => {
+            return [
+                customer.full_name,
+                customer.email,
+                customer.phone,
+                customer.address
+            ].some(value =>
+                String(value || "").toLocaleLowerCase("tr-TR").includes(search)
+            );
+        });
+
+        if (!filtered.length) {
+            table.innerHTML = '<tr><td colspan="4" class="empty-state">Gösterilecek müşteri bulunamadı.</td></tr>';
+            return;
+        }
+
+        table.innerHTML = filtered.map(customer => {
+            const initial = escapeHTML(
+                (customer.full_name || "?").trim().charAt(0).toLocaleUpperCase("tr-TR")
+            );
+
+            return `
+                <tr>
+                    <td>
+                        <div class="customer-cell">
+                            <div class="customer-avatar">${initial}</div>
+                            <span class="customer-name">${escapeHTML(customer.full_name)}</span>
+                        </div>
+                    </td>
+
+                    <td>${escapeHTML(customer.email || "-")}</td>
+                    <td>${escapeHTML(customer.phone || "-")}</td>
+
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn"
+                                onclick="editCustomer(${Number(customer.id)})"
+                                title="Düzenle">✎</button>
+
+                            <button class="action-btn"
+                                onclick="openAccountModal(${Number(customer.id)})"
+                                title="Hesap Oluştur">Hesap</button>
+
+                            <button class="action-btn delete-btn"
+                                onclick="askDelete(${Number(customer.id)})"
+                                title="Sil">✕</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderCustomers);
+
+    function showFormMessage(message, type) {
+        const element = document.getElementById("formMessage");
+        element.textContent = message;
+        element.className = "message " + type;
+    }
+
+    function showListMessage(message, type) {
+        const element = document.getElementById("listMessage");
+        element.textContent = message;
+        element.className = "message " + type;
+    }
+
+    function resetForm() {
+        form.reset();
+
+        document.getElementById("customerId").value = "";
+        document.getElementById("formTitle").textContent = "Yeni Müşteri Ekle";
+        document.getElementById("submitButton").textContent = "+ Müşteri Ekle";
+        document.getElementById("cancelEdit").style.display = "none";
+
+        showFormMessage("", "");
+    }
+
+    form.addEventListener("submit", async function(event) {
         event.preventDefault();
 
-        const formData = new FormData(customerForm);
+        const id = document.getElementById("customerId").value;
+        const formData = new FormData();
+
+        formData.append("full_name", document.getElementById("full_name").value.trim());
+        formData.append("email", document.getElementById("email").value.trim());
+        formData.append("phone", document.getElementById("phone").value.trim());
+        formData.append("address", document.getElementById("address").value.trim());
+
+        if (!formData.get("full_name")) {
+            showFormMessage("Ad soyad alanı zorunludur.", "error");
+            return;
+        }
+
+        const button = document.getElementById("submitButton");
+        button.disabled = true;
+        button.textContent = "Kaydediliyor...";
 
         try {
-            const response = await fetch(API_URL, {
+            const response = await fetch(
+                id ? `/customers/${id}` : "/customers/",
+                {
+                    method: id ? "PUT" : "POST",
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.detail || "İşlem gerçekleştirilemedi.");
+            }
+
+            resetForm();
+            await loadCustomers();
+            showFormMessage(
+                id ? "Müşteri güncellendi!" : "Müşteri başarıyla eklendi!",
+                "success"
+            );
+
+        } catch (error) {
+            showFormMessage(error.message, "error");
+        } finally {
+            button.disabled = false;
+            button.textContent = document.getElementById("customerId").value
+                ? "Değişiklikleri Kaydet"
+                : "+ Müşteri Ekle";
+        }
+    });
+
+    function editCustomer(id) {
+        const customer = customers.find(c => c.id === id);
+        if (!customer) return;
+
+        document.getElementById("customerId").value = customer.id;
+        document.getElementById("full_name").value = customer.full_name || "";
+        document.getElementById("email").value = customer.email || "";
+        document.getElementById("phone").value = customer.phone || "";
+        document.getElementById("address").value = customer.address || "";
+
+        document.getElementById("formTitle").textContent = "Müşteriyi Düzenle";
+        document.getElementById("submitButton").textContent = "Değişiklikleri Kaydet";
+        document.getElementById("cancelEdit").style.display = "block";
+
+        document.querySelector(".content-grid").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    // Müşteri hesabı oluşturma
+    function openAccountModal(customerId) {
+        const customer = customers.find(c => c.id === customerId);
+
+        if (!customer) return;
+
+        if (!customer.email || !customer.email.trim()) {
+            alert("Bu müşterinin e-posta adresi kayıtlı değil. Önce müşteri bilgilerini güncelleyin.");
+            return;
+        }
+
+        document.getElementById("accountCustomerId").value = customerId;
+        document.getElementById("accountUsername").value = "";
+        document.getElementById("accountPassword").value = "";
+
+        const message = document.getElementById("accountMessage");
+        message.textContent = "";
+        message.className = "message";
+
+        document.getElementById("accountModal").classList.add("show");
+    }
+
+    function closeAccountModal() {
+        document.getElementById("accountModal").classList.remove("show");
+        document.getElementById("accountForm").reset();
+    }
+
+    document.getElementById("accountForm").addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const customerId = document.getElementById("accountCustomerId").value;
+        const username = document.getElementById("accountUsername").value.trim();
+        const password = document.getElementById("accountPassword").value;
+
+        const message = document.getElementById("accountMessage");
+        const button = document.getElementById("accountSubmit");
+
+        if (username.length < 3 || password.length < 8) {
+            message.textContent = "Kullanıcı adı en az 3, şifre en az 8 karakter olmalıdır.";
+            message.className = "message error";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("username", username);
+        formData.append("password", password);
+
+        button.disabled = true;
+        button.textContent = "Oluşturuluyor...";
+
+        try {
+            const response = await fetch(`/customers/${customerId}/account`, {
                 method: "POST",
                 body: formData
             });
 
+            const result = await response.json();
+
             if (!response.ok) {
-                throw new Error("Müşteri eklenemedi.");
+                throw new Error(result.detail || "Hesap oluşturulamadı.");
             }
 
-            customerForm.reset();
-            message.textContent = "Müşteri başarıyla eklendi!";
-            message.style.color = "green";
+            message.textContent = "Müşteri hesabı başarıyla oluşturuldu!";
+            message.className = "message success";
 
-            loadCustomers();
+            setTimeout(closeAccountModal, 1200);
 
         } catch (error) {
             message.textContent = error.message;
-            message.style.color = "red";
+            message.className = "message error";
+        } finally {
+            button.disabled = false;
+            button.textContent = "Hesap Oluştur";
         }
     });
 
-    async function editCustomer(customer) {
-        const fullName = prompt("Ad Soyad:", customer.full_name);
-        if (fullName === null) return;
+    document.getElementById("accountModal").addEventListener("click", function(event) {
+        if (event.target === this) closeAccountModal();
+    });
 
-        if (!fullName.trim()) {
-            alert("Ad Soyad boş bırakılamaz.");
-            return;
-        }
-
-        const email = prompt("E-posta:", customer.email || "");
-        if (email === null) return;
-
-        const phone = prompt("Telefon:", customer.phone || "");
-        if (phone === null) return;
-
-        const address = prompt("Adres:", customer.address || "");
-        if (address === null) return;
-
-        const formData = new FormData();
-        formData.append("full_name", fullName.trim());
-        formData.append("email", email);
-        formData.append("phone", phone);
-        formData.append("address", address);
-
-        try {
-            const response = await fetch(API_URL + customer.id, {
-                method: "PUT",
-                body: formData
-            });
-
-            if (!response.ok) {
-                throw new Error("Müşteri güncellenemedi.");
-            }
-
-            message.textContent = "Müşteri başarıyla güncellendi!";
-            message.style.color = "green";
-            loadCustomers();
-
-        } catch (error) {
-            alert(error.message);
-        }
+    // Müşteri silme
+    function askDelete(id) {
+        deletingCustomerId = id;
+        document.getElementById("deleteModal").classList.add("show");
     }
 
-    async function deleteCustomer(customerId) {
-        if (!confirm("Bu müşteriyi silmek istediğine emin misin?")) {
-            return;
-        }
+    function closeDeleteModal() {
+        deletingCustomerId = null;
+        document.getElementById("deleteModal").classList.remove("show");
+    }
+
+    document.getElementById("confirmDelete").addEventListener("click", async function() {
+        if (!deletingCustomerId) return;
+
+        const button = this;
+        button.disabled = true;
+        button.textContent = "Siliniyor...";
 
         try {
-            const response = await fetch(API_URL + customerId, {
+            const response = await fetch(`/customers/${deletingCustomerId}`, {
                 method: "DELETE"
             });
 
+            const result = await response.json();
+
             if (!response.ok) {
-                throw new Error("Müşteri silinemedi.");
+                throw new Error(result.detail || "Müşteri silinemedi.");
             }
 
-            message.textContent = "Müşteri silindi.";
-            message.style.color = "green";
-            loadCustomers();
+            closeDeleteModal();
+            await loadCustomers();
+            showListMessage("Müşteri başarıyla silindi.", "success");
 
         } catch (error) {
-            alert(error.message);
+            closeDeleteModal();
+            showListMessage(error.message, "error");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Evet, Sil";
         }
-    }
+    });
+
+    document.getElementById("deleteModal").addEventListener("click", function(event) {
+        if (event.target === this) closeDeleteModal();
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeDeleteModal();
+            closeAccountModal();
+        }
+    });
 
     loadCustomers();
 </script>

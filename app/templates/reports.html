@@ -15,14 +15,77 @@
         }
 
         body {
-            background: #f4f6fb;
-            padding: 35px;
+            display: flex;
+            min-height: 100vh;
+            background: #f1f5f9;
             color: #1e293b;
         }
 
-        .container {
-            max-width: 1100px;
-            margin: auto;
+        .sidebar {
+            width: 255px;
+            min-height: 100vh;
+            background: #111827;
+            color: white;
+            padding: 25px 16px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 5px 12px 30px;
+            color: white;
+        }
+
+        .logo span {
+            color: #38bdf8;
+        }
+
+        .nav-title {
+            color: #94a3b8;
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 10px 12px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover {
+            background: #1f2937;
+            color: white;
+        }
+
+        .sidebar a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .logout {
+            margin-top: auto;
+            border-top: 1px solid #374151;
+            padding-top: 15px;
+        }
+
+        .logout a {
+            color: #fca5a5;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
         }
 
         .header {
@@ -43,12 +106,9 @@
             margin-bottom: 20px;
         }
 
-        .back {
-            text-decoration: none;
-            color: white;
-            background: #334155;
-            padding: 11px 18px;
-            border-radius: 8px;
+        .subtitle {
+            color: #64748b;
+            margin-top: 8px;
         }
 
         .card {
@@ -84,6 +144,7 @@
             border: 1px solid #dbe1ea;
             border-radius: 8px;
             font-size: 14px;
+            background: white;
         }
 
         button {
@@ -93,6 +154,10 @@
             background: #2563eb;
             color: white;
             cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
         }
 
         .stats {
@@ -131,30 +196,107 @@
             font-size: 14px;
         }
 
-        @media (max-width: 650px) {
+        @media (max-width: 750px) {
             body {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
                 padding: 15px;
             }
 
+            .logo {
+                padding: 5px 10px 15px;
+            }
+
+            .nav-title {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .sidebar nav a {
+                margin: 0;
+                flex: 1 1 auto;
+                text-align: center;
+            }
+
+            .logout {
+                margin-top: 10px;
+                padding-top: 10px;
+            }
+
+            .main {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 650px) {
             .stats {
                 grid-template-columns: 1fr;
+            }
+
+            .filter {
+                align-items: stretch;
+            }
+
+            .filter div {
+                min-width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            h1 {
+                font-size: 23px;
             }
         }
     </style>
 </head>
 
 <body>
-<div class="container">
+
+<aside class="sidebar">
+    <div class="logo">Stock<span>Master</span></div>
+
+    <div class="nav-title">Yönetim Menüsü</div>
+
+    <nav>
+        <a href="/">🏠 Ana Panel</a>
+        <a href="/docs">📚 API Dokümantasyonu</a>
+        <a href="/product-management">📦 Ürün Yönetimi</a>
+        <a href="/customer-management">👥 Müşteriler</a>
+        <a href="/order-management">🛒 Siparişler</a>
+        <a href="/reports-page" class="active">📊 Raporlar</a>
+    </nav>
+
+    <div class="logout">
+        <a href="/auth/logout">🚪 Çıkış Yap</a>
+    </div>
+</aside>
+
+<main class="main">
 
     <div class="header">
         <div>
             <h1>Satış Raporları</h1>
-            <p style="color:#64748b; margin-top:8px;">
+            <p class="subtitle">
                 Günlük ve aylık satış performansını takip et.
             </p>
         </div>
-
-        <a href="/" class="back">← Ana Panele Dön</a>
     </div>
 
     <div class="card">
@@ -233,7 +375,7 @@
         <p id="monthlyMessage" class="message"></p>
     </div>
 
-</div>
+</main>
 
 <script>
     const today = new Date();

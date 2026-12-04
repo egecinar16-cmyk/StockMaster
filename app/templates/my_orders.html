@@ -1,0 +1,1032 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockMaster | Müşteri Paneli</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #14213d;
+            --blue: #4776f5;
+            --bg: #f4f6fb;
+            --text: #202b42;
+            --muted: #8490a5;
+            --border: #e9edf4;
+            --green: #16a36a;
+            --red: #dc5555;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background: var(--navy);
+            color: white;
+            padding: 19px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--blue);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .brand h1 { font-size: 21px; }
+        .brand p { color: #b9c8e5; font-size: 11px; margin-top: 4px; }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-btn, .logout {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 15px;
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .contact-btn { background: #237e67; }
+        .logout { background: #dc4545; }
+
+        .container {
+            width: 88%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 27px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .welcome-tag {
+            background: #e8efff;
+            color: #3763d2;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card, .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(20, 33, 61, .035);
+        }
+
+        .stat-card { padding: 20px; }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .stat-number {
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .panel {
+            padding: 23px;
+            margin-bottom: 23px;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .panel-heading h2 { font-size: 17px; }
+        .panel-heading p { color: var(--muted); font-size: 11px; margin-top: 5px; }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .product-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            transition: .2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(20, 33, 61, .07);
+            border-color: #d5dfff;
+        }
+
+        .product-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: #edf2ff;
+            font-size: 21px;
+            margin-bottom: 13px;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .product-description {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            min-height: 34px;
+            margin-bottom: 12px;
+        }
+
+        .product-price {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 7px;
+        }
+
+        .stock {
+            color: var(--green);
+            font-size: 10px;
+            margin-bottom: 14px;
+        }
+
+        .product-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .product-controls input {
+            width: 65px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 9px;
+            outline: none;
+        }
+
+        .add-cart {
+            flex: 1;
+            border: none;
+            border-radius: 7px;
+            background: var(--blue);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .add-cart:hover { background: #315fdb; }
+
+        .cart-empty, .empty, .message {
+            text-align: center;
+            color: var(--muted);
+            padding: 28px 12px;
+            font-size: 12px;
+        }
+
+        .cart-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-name { font-size: 12px; font-weight: 700; }
+        .cart-sub { font-size: 10px; color: var(--muted); margin-top: 5px; }
+
+        .cart-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cart-price { font-size: 12px; font-weight: 800; }
+
+        .remove-btn {
+            background: #fff0f0;
+            color: var(--red);
+            border: none;
+            border-radius: 6px;
+            padding: 7px 9px;
+            cursor: pointer;
+        }
+
+        .cart-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 19px;
+            flex-wrap: wrap;
+        }
+
+        .cart-total-label { font-size: 12px; color: var(--muted); }
+        .cart-total { font-size: 22px; font-weight: 800; margin-top: 5px; }
+
+        .checkout-btn {
+            border: none;
+            background: var(--green);
+            color: white;
+            border-radius: 9px;
+            padding: 13px 20px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .checkout-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .orders { display: grid; gap: 16px; }
+
+        .order-card {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 19px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-number { font-weight: 800; font-size: 14px; }
+        .order-date { color: var(--muted); font-size: 10px; margin-top: 5px; }
+
+        .status {
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .pending { background: #fff4d8; color: #97620a; }
+        .preparing { background: #e1edff; color: #2458bd; }
+        .packing { background: #eee7ff; color: #6942b5; }
+        .shipped { background: #dff8fa; color: #14717a; }
+        .delivered { background: #ddf8e8; color: #167444; }
+        .cancelled { background: #ffe4e4; color: #a52b2b; }
+
+        .order-items {
+            padding: 14px 0;
+            display: grid;
+            gap: 8px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 11px;
+            color: #58647a;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .order-total-label { color: var(--muted); font-size: 11px; }
+        .order-total { font-size: 17px; font-weight: 800; }
+
+        .progress {
+            display: flex;
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .step { flex: 1; text-align: center; }
+
+        .step-line {
+            height: 5px;
+            border-radius: 5px;
+            background: #e2e7ef;
+            margin-bottom: 8px;
+        }
+
+        .step.completed .step-line { background: var(--green); }
+        .step.active .step-line { background: var(--blue); }
+
+        .step-label {
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .step.active .step-label,
+        .step.completed .step-label {
+            color: var(--text);
+            font-weight: 800;
+        }
+
+        .contact-panel {
+            background: #eaf1ff;
+            border: 1px solid #dce6ff;
+            border-radius: 14px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .contact-panel h2 { font-size: 16px; margin-bottom: 7px; }
+        .contact-panel p { font-size: 11px; color: #66748d; }
+
+        .contact-number {
+            color: #315fce;
+            font-size: 17px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .success-message {
+            color: var(--green);
+            background: #e4f8ed;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .error-message {
+            color: #b42323;
+            background: #fff0f0;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            color: #98a2b3;
+            font-size: 10px;
+            padding: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .product-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .container { width: 93%; margin: 23px auto; }
+            header { padding: 16px 4%; }
+            .brand h1 { font-size: 18px; }
+            .header-actions { width: 100%; }
+            .header-actions a, .header-actions button { flex: 1; text-align: center; }
+            .stats { grid-template-columns: 1fr; gap: 10px; }
+            .product-grid { grid-template-columns: 1fr; }
+            .panel { padding: 16px; }
+            .welcome h2 { font-size: 21px; }
+            .progress { gap: 3px; }
+            .step-label { font-size: 8px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-icon">S</div>
+        <div>
+            <h1>StockMaster</h1>
+            <p>Müşteri Alışveriş Paneli</p>
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <a href="#contact" class="contact-btn">☎ Bize Ulaşın</a>
+        <button class="logout" onclick="logout()">Çıkış Yap</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <div>
+            <h2>Hoş geldin, {{ user.username }}!</h2>
+            <p>Ürünlerimizi inceleyebilir, sipariş verebilir ve siparişlerini takip edebilirsin.</p>
+        </div>
+        <div class="welcome-tag">MÜŞTERİ HESABI</div>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <div class="stat-label">ÜRÜN SAYISI</div>
+            <div class="stat-number" id="productCount">0</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">TOPLAM SİPARİŞİM</div>
+            <div class="stat-number" id="orderCount">0</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">SEPETİM</div>
+            <div class="stat-number" id="cartCount">0</div>
+        </div>
+    </section>
+
+    <!-- ÜRÜNLER -->
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Ürünlerimiz</h2>
+                <p>Ürünleri incele ve sepetine ekle.</p>
+            </div>
+        </div>
+
+        <div id="products" class="product-grid">
+            <div class="message">Ürünler yükleniyor...</div>
+        </div>
+    </section>
+
+    <!-- SEPET -->
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Alışveriş Sepetim</h2>
+                <p>Sipariş vermek istediğin ürünler.</p>
+            </div>
+        </div>
+
+        <div id="cart">
+            <div class="cart-empty">Sepetiniz şu anda boş.</div>
+        </div>
+
+        <div id="checkoutMessage"></div>
+    </section>
+
+    <!-- SİPARİŞ GEÇMİŞİ -->
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Sipariş Geçmişim</h2>
+                <p>Önceki siparişlerini ve güncel durumlarını görüntüle.</p>
+            </div>
+        </div>
+
+        <div id="orders" class="orders">
+            <div class="message">Siparişler yükleniyor...</div>
+        </div>
+    </section>
+
+    <!-- İLETİŞİM -->
+    <section class="contact-panel" id="contact">
+        <div>
+            <h2>Yardım mı gerekiyor?</h2>
+            <p>Siparişlerin veya ürünlerimiz hakkında bize ulaşabilirsin.</p>
+        </div>
+
+        <a class="contact-number" href="tel:08500000000">
+            ☎ 0850 000 00 00
+        </a>
+    </section>
+
+</main>
+
+<footer>
+    StockMaster Müşteri Paneli · Tüm hakları saklıdır.
+</footer>
+
+<script>
+    let products = [];
+    let orders = [];
+    let cart = [];
+
+    const statusLabels = {
+        Pending: "Beklemede",
+        Preparing: "Hazırlanıyor",
+        Packing: "Paketleniyor",
+        Shipped: "Kargoya Verildi",
+        Delivered: "Teslim Edildi",
+        Cancelled: "İptal Edildi"
+    };
+
+    const steps = [
+        { key: "Pending", label: "Beklemede" },
+        { key: "Preparing", label: "Hazırlanıyor" },
+        { key: "Packing", label: "Paketleniyor" },
+        { key: "Shipped", label: "Kargoda" },
+        { key: "Delivered", label: "Teslim" }
+    ];
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function money(value) {
+        return Number(value || 0).toLocaleString("tr-TR", {
+            style: "currency",
+            currency: "TRY"
+        });
+    }
+
+    function showCheckoutMessage(message, type) {
+        const element = document.getElementById("checkoutMessage");
+        element.textContent = message;
+        element.className = type === "success"
+            ? "success-message"
+            : "error-message";
+    }
+
+    // ----------------------------------
+    // ÜRÜNLERİ YÜKLE
+    // ----------------------------------
+
+    async function loadProducts() {
+        const container = document.getElementById("products");
+
+        try {
+            const response = await fetch("/orders/catalog");
+
+            if (response.status === 401) {
+                location.href = "/login";
+                return;
+            }
+
+            if (!response.ok) {
+                const result = await response.json();
+                throw new Error(result.detail || "Ürünler yüklenemedi.");
+            }
+
+            products = await response.json();
+
+            document.getElementById("productCount").textContent =
+                products.length;
+
+            renderProducts();
+
+        } catch (error) {
+            container.textContent = error.message;
+            container.className = "message error";
+        }
+    }
+
+    function renderProducts() {
+        const container = document.getElementById("products");
+
+        if (!products.length) {
+            container.innerHTML =
+                '<div class="message">Şu anda satışa sunulan ürün bulunmuyor.</div>';
+            return;
+        }
+
+        container.innerHTML = products.map(product => `
+            <article class="product-card">
+                <div class="product-icon">📦</div>
+
+                <div class="product-name">
+                    ${escapeHTML(product.name)}
+                </div>
+
+                <div class="product-description">
+                    ${escapeHTML(product.description || "Ürün açıklaması bulunmuyor.")}
+                </div>
+
+                <div class="product-price">
+                    ${money(product.price)}
+                </div>
+
+                <div class="stock">
+                    Stokta ${Number(product.stock_quantity)} adet var
+                </div>
+
+                <div class="product-controls">
+                    <input
+                        type="number"
+                        min="1"
+                        max="${Number(product.stock_quantity)}"
+                        value="1"
+                        id="quantity-${Number(product.id)}"
+                    >
+
+                    <button
+                        class="add-cart"
+                        onclick="addToCart(${Number(product.id)})"
+                    >
+                        Sepete Ekle
+                    </button>
+                </div>
+            </article>
+        `).join("");
+    }
+
+    // ----------------------------------
+    // SEPET İŞLEMLERİ
+    // ----------------------------------
+
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+
+        if (!product) return;
+
+        const quantityInput = document.getElementById(
+            `quantity-${productId}`
+        );
+
+        const quantity = Number(quantityInput.value);
+
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            alert("Lütfen geçerli bir adet girin.");
+            return;
+        }
+
+        const existing = cart.find(item => item.product_id === productId);
+        const currentQuantity = existing ? existing.quantity : 0;
+
+        if (currentQuantity + quantity > product.stock_quantity) {
+            alert("İstenen adet mevcut stoktan fazla.");
+            return;
+        }
+
+        if (existing) {
+            existing.quantity += quantity;
+        } else {
+            cart.push({
+                product_id: productId,
+                quantity: quantity
+            });
+        }
+
+        quantityInput.value = 1;
+        renderCart();
+    }
+
+    function removeFromCart(productId) {
+        cart = cart.filter(item => item.product_id !== productId);
+        renderCart();
+    }
+
+    function renderCart() {
+        const container = document.getElementById("cart");
+
+        const totalQuantity = cart.reduce(
+            (sum, item) => sum + item.quantity, 0
+        );
+
+        document.getElementById("cartCount").textContent = totalQuantity;
+
+        if (!cart.length) {
+            container.innerHTML =
+                '<div class="cart-empty">Sepetiniz şu anda boş.</div>';
+            return;
+        }
+
+        let total = 0;
+
+        const rows = cart.map(item => {
+            const product = products.find(
+                p => p.id === item.product_id
+            );
+
+            if (!product) return "";
+
+            const subtotal = product.price * item.quantity;
+            total += subtotal;
+
+            return `
+                <div class="cart-row">
+                    <div>
+                        <div class="cart-name">${escapeHTML(product.name)}</div>
+                        <div class="cart-sub">
+                            ${item.quantity} adet × ${money(product.price)}
+                        </div>
+                    </div>
+
+                    <div class="cart-right">
+                        <span class="cart-price">${money(subtotal)}</span>
+                        <button class="remove-btn"
+                            onclick="removeFromCart(${item.product_id})">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        container.innerHTML = `
+            ${rows}
+
+            <div class="cart-summary">
+                <div>
+                    <div class="cart-total-label">Genel Toplam</div>
+                    <div class="cart-total">${money(total)}</div>
+                </div>
+
+                <button class="checkout-btn" id="checkoutButton"
+                    onclick="placeOrder()">
+                    Siparişi Tamamla
+                </button>
+            </div>
+        `;
+    }
+
+    // ----------------------------------
+    // SİPARİŞ VER
+    // ----------------------------------
+
+    async function placeOrder() {
+        if (!cart.length) return;
+
+        const button = document.getElementById("checkoutButton");
+        button.disabled = true;
+        button.textContent = "Sipariş oluşturuluyor...";
+
+        const formData = new FormData();
+
+        cart.forEach(item => {
+            formData.append("product_id", item.product_id);
+            formData.append("quantity", item.quantity);
+        });
+
+        try {
+            const response = await fetch("/orders/", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.detail || "Sipariş oluşturulamadı.");
+            }
+
+            cart = [];
+            renderCart();
+
+            showCheckoutMessage(
+                `Siparişiniz oluşturuldu! Sipariş numaranız: #${result.order_id}`,
+                "success"
+            );
+
+            await loadProducts();
+            await loadOrders();
+
+            document.getElementById("orders").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+            showCheckoutMessage(error.message, "error");
+            button.disabled = false;
+            button.textContent = "Siparişi Tamamla";
+        }
+    }
+
+    // ----------------------------------
+    // SİPARİŞ GEÇMİŞİ
+    // ----------------------------------
+
+    async function loadOrders() {
+        const container = document.getElementById("orders");
+
+        try {
+            const response = await fetch("/orders/");
+
+            if (response.status === 401) {
+                location.href = "/login";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Siparişler alınamadı.");
+            }
+
+            orders = await response.json();
+
+            document.getElementById("orderCount").textContent =
+                orders.length;
+
+            renderOrders();
+
+        } catch (error) {
+            container.textContent = error.message;
+            container.className = "message error";
+        }
+    }
+
+    function createOrderCard(order) {
+        const card = document.createElement("article");
+        card.className = "order-card";
+
+        const status = order.status || "Pending";
+        const statusClass = status.toLowerCase();
+
+        const date = order.created_at
+            ? new Date(order.created_at).toLocaleString("tr-TR")
+            : "Tarih bilgisi yok";
+
+        const items = Array.isArray(order.items) ? order.items : [];
+
+        const itemHTML = items.map(item => `
+            <div class="order-item">
+                <span>
+                    ${escapeHTML(item.product_name)} × ${Number(item.quantity)}
+                </span>
+                <strong>
+                    ${money(item.unit_price * item.quantity)}
+                </strong>
+            </div>
+        `).join("");
+
+        const currentIndex = steps.findIndex(
+            step => step.key === status
+        );
+
+        const progressHTML = status === "Cancelled"
+            ? `<div class="error-message">Bu sipariş iptal edilmiştir.</div>`
+            : `
+                <div class="progress">
+                    ${steps.map((step, index) => {
+                        let className = "";
+
+                        if (currentIndex >= 0 && index < currentIndex) {
+                            className = "completed";
+                        } else if (index === currentIndex) {
+                            className = "active";
+                        }
+
+                        return `
+                            <div class="step ${className}">
+                                <div class="step-line"></div>
+                                <div class="step-label">${step.label}</div>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+            `;
+
+        card.innerHTML = `
+            <div class="order-header">
+                <div>
+                    <div class="order-number">Sipariş #${Number(order.id)}</div>
+                    <div class="order-date">${escapeHTML(date)}</div>
+                </div>
+
+                <span class="status ${statusClass}">
+                    ${escapeHTML(statusLabels[status] || status)}
+                </span>
+            </div>
+
+            <div class="order-items">
+                ${itemHTML || '<div class="cart-sub">Ürün bilgisi bulunamadı.</div>'}
+            </div>
+
+            <div class="order-footer">
+                <span class="order-total-label">Sipariş toplamı</span>
+                <span class="order-total">${money(order.total_amount)}</span>
+            </div>
+
+            ${progressHTML}
+        `;
+
+        return card;
+    }
+
+    function renderOrders() {
+        const container = document.getElementById("orders");
+        container.replaceChildren();
+
+        if (!orders.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "Henüz bir siparişiniz bulunmuyor.";
+            container.appendChild(empty);
+            return;
+        }
+
+        orders.forEach(order => {
+            container.appendChild(createOrderCard(order));
+        });
+    }
+
+    // ----------------------------------
+    // ÇIKIŞ
+    // ----------------------------------
+
+    async function logout() {
+        try {
+            await fetch("/auth/logout", {
+                method: "POST"
+            });
+
+            location.href = "/login";
+
+        } catch (error) {
+            alert("Çıkış yapılırken hata oluştu.");
+        }
+    }
+
+    // Sayfa açılışı
+    async function initialize() {
+        await Promise.all([
+            loadProducts(),
+            loadOrders()
+        ]);
+
+        renderCart();
+    }
+
+    initialize();
+</script>
+
+</body>
+</html>

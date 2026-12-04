@@ -9,18 +9,18 @@ from sqlalchemy import func
 from app.database import get_db
 from app.models.order import Order
 from app.models.user import User
-from app.core.security import get_current_user
+from app.core.security import require_admin
 
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
 
-# Günlük satış raporu
+# Günlük satış raporu - yalnızca yönetici
 @router.get("/daily")
 def daily_report(
     report_date: Optional[date] = None,
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_admin)
 ):
     selected_date = report_date or date.today()
 
@@ -44,13 +44,13 @@ def daily_report(
     }
 
 
-# Aylık satış raporu
+# Aylık satış raporu - yalnızca yönetici
 @router.get("/monthly")
 def monthly_report(
     year: Optional[int] = None,
     month: Optional[int] = None,
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_admin)
 ):
     today = date.today()
 

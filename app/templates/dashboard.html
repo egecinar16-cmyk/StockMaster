@@ -6,188 +6,500 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StockMaster | Yönetim Paneli</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --sidebar: #111827;
+            --sidebar-hover: #1f2937;
+            --background: #f5f7fb;
+            --white: #ffffff;
+            --text: #172033;
+            --muted: #8a94a6;
+            --border: #edf0f5;
+            --green: #16a36a;
+            --red: #dc5353;
+            --orange: #d97706;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
         }
 
         body {
-            background: #f1f5f9;
-            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .layout {
             display: flex;
             min-height: 100vh;
         }
 
+        /* SIDEBAR */
+
         .sidebar {
-            width: 245px;
-            background: #172033;
+            width: 255px;
+            background: var(--sidebar);
             color: white;
             padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
         }
 
         .logo {
-            font-size: 25px;
-            font-weight: bold;
-            margin-bottom: 45px;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            padding: 4px 12px;
+            margin-bottom: 48px;
         }
 
         .logo span {
-            color: #38bdf8;
+            color: #60a5fa;
         }
 
         .menu-title {
-            color: #94a3b8;
-            font-size: 12px;
-            margin: 25px 10px 12px;
-            text-transform: uppercase;
+            color: #778397;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            padding: 0 13px;
+            margin-bottom: 13px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
         }
 
         .menu a {
-            display: block;
-            color: #cbd5e1;
-            text-decoration: none;
-            padding: 13px;
-            border-radius: 8px;
-            margin-bottom: 7px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border-radius: 9px;
+            color: #aab4c4;
+            font-size: 13px;
+            font-weight: 500;
+            transition: .2s;
         }
 
-        .menu a.active,
         .menu a:hover {
-            background: #263650;
+            background: var(--sidebar-hover);
             color: white;
         }
 
+        .menu a.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, .25);
+        }
+
+        .menu-icon {
+            width: 19px;
+            height: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 18px 12px 0;
+            color: #778397;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* MAIN */
+
         .main {
             flex: 1;
-            padding: 35px;
+            min-width: 0;
+            padding: 34px 38px;
         }
 
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 35px;
             gap: 20px;
+            margin-bottom: 34px;
         }
 
-        .topbar h1 {
-            font-size: 28px;
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -.8px;
         }
 
-        .topbar p {
-            color: #64748b;
-            margin-top: 7px;
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 8px;
         }
 
         .admin-area {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 13px;
         }
 
-        .admin {
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 11px;
             background: white;
-            padding: 12px 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 14px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
             border-radius: 10px;
-            font-weight: bold;
+            background: #dbeafe;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
         }
 
         .logout-btn {
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 12px 18px;
+            background: white;
+            color: #dc5353;
+            border: 1px solid #fee2e2;
+            padding: 12px 15px;
             border-radius: 10px;
             cursor: pointer;
-            font-weight: bold;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
         }
 
         .logout-btn:hover {
-            background: #b91c1c;
+            background: #fef2f2;
+        }
+
+        /* STATISTICS */
+
+        .section-heading {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 17px;
         }
 
         .cards {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
             margin-bottom: 30px;
         }
 
         .card {
             background: white;
-            padding: 25px;
-            border-radius: 13px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+            transition: .2s;
         }
 
-        .card p {
-            color: #64748b;
-            margin-bottom: 15px;
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, .05);
         }
 
-        .card h2 {
-            font-size: 28px;
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
         }
+
+        .card-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .icon-blue {
+            background: #eff6ff;
+        }
+
+        .icon-purple {
+            background: #f3e8ff;
+        }
+
+        .icon-orange {
+            background: #fff7ed;
+        }
+
+        .icon-green {
+            background: #ecfdf5;
+        }
+
+        .card-value {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            overflow-wrap: anywhere;
+        }
+
+        .card-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        /* CONTENT PANELS */
 
         .content {
             display: grid;
-            grid-template-columns: 2fr 1fr;
+            grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
             gap: 20px;
         }
 
         .panel {
             background: white;
-            padding: 25px;
-            border-radius: 13px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 23px;
+            min-width: 0;
         }
 
-        .panel h3 {
-            margin-bottom: 20px;
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .panel-link {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            overflow-x: auto;
         }
 
         table {
             width: 100%;
+            min-width: 490px;
             border-collapse: collapse;
         }
 
-        th, td {
-            padding: 14px 10px;
+        th {
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 10px;
+            color: #9aa3b2;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            border-bottom: 1px solid var(--border);
         }
 
-        th {
-            color: #64748b;
-            font-size: 13px;
+        td {
+            padding: 16px 10px;
+            border-bottom: 1px solid #f1f3f7;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .order-number {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .customer-name {
+            font-weight: 600;
+        }
+
+        .order-amount {
+            font-weight: 700;
+            white-space: nowrap;
         }
 
         .status {
-            background: #fef3c7;
-            color: #92400e;
+            display: inline-block;
             padding: 6px 10px;
             border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            background: #fff7ed;
+            color: #c2410c;
+            white-space: nowrap;
+        }
+
+        .status[data-status="Completed"],
+        .status[data-status="Delivered"],
+        .status[data-status="Tamamlandı"],
+        .status[data-status="Delivered "] {
+            background: #ecfdf5;
+            color: #15803d;
+        }
+
+        .status[data-status="Cancelled"],
+        .status[data-status="İptal"] {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .status[data-status="Shipped"],
+        .status[data-status="In Transit"] {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--muted);
+            padding: 28px 10px;
             font-size: 12px;
+        }
+
+        /* LOW STOCK */
+
+        .stock-list {
+            display: flex;
+            flex-direction: column;
         }
 
         .stock-item {
             display: flex;
             justify-content: space-between;
-            padding: 14px 0;
-            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .stock-item:last-child {
+            border-bottom: none;
+        }
+
+        .stock-product {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .stock-icon {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #fff7ed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .stock-name {
+            font-size: 11px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .stock-label {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
         }
 
         .stock-count {
+            background: #fef2f2;
             color: #dc2626;
-            font-weight: bold;
+            padding: 7px 9px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
         }
 
-        @media (max-width: 1000px) {
+        .stock-empty {
+            text-align: center;
+            padding: 25px 10px;
+        }
+
+        .stock-empty-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .stock-empty p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .footer {
+            margin-top: 28px;
+            text-align: center;
+            color: #a0a9b8;
+            font-size: 10px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1150px) {
             .cards {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .content {
@@ -195,21 +507,41 @@
             }
         }
 
-        @media (max-width: 650px) {
-            body {
-                display: block;
+        @media (max-width: 750px) {
+            .layout {
+                flex-direction: column;
             }
 
             .sidebar {
                 width: 100%;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 20px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 7px;
+            }
+
+            .menu a {
+                padding: 10px 12px;
+                font-size: 11px;
+            }
+
+            .sidebar-bottom {
+                display: none;
             }
 
             .main {
-                padding: 20px;
-            }
-
-            .cards {
-                grid-template-columns: 1fr;
+                padding: 25px 18px;
             }
 
             .topbar {
@@ -218,7 +550,34 @@
             }
 
             .admin-area {
-                flex-wrap: wrap;
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 19px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .user-info {
+                padding: 8px 10px;
+            }
+
+            .logout-btn {
+                padding: 11px 12px;
             }
         }
     </style>
@@ -226,32 +585,79 @@
 
 <body>
 
+<div class="layout">
+
     <aside class="sidebar">
+
         <div class="logo">Stock<span>Master</span></div>
 
-        <div class="menu-title">Ana Menü</div>
+        <div class="menu-title">YÖNETİM MENÜSÜ</div>
 
         <nav class="menu">
-            <a href="/" class="active">▦ Genel Bakış</a>
-            <a href="/docs">▣ API Yönetimi</a>
-            <a href="/product-management">▤ Ürünler</a>
-            <a href="/customer-management">Müşteriler</a>
-            <a href="/order-management">Siparişler</a>
-            <a href="/reports-page">Raporlar</a>
+
+            <a href="/" class="active">
+                <span class="menu-icon">▦</span>
+                Genel Bakış
+            </a>
+
+            <a href="/docs">
+                <span class="menu-icon">⌘</span>
+                API Yönetimi
+            </a>
+
+            <a href="/product-management">
+                <span class="menu-icon">▤</span>
+                Ürünler
+            </a>
+
+            <a href="/customer-management">
+                <span class="menu-icon">♙</span>
+                Müşteriler
+            </a>
+
+            <a href="/order-management">
+                <span class="menu-icon">▣</span>
+                Siparişler
+            </a>
+
+            <a href="/reports-page">
+                <span class="menu-icon">▥</span>
+                Raporlar
+            </a>
+
         </nav>
+
+        <div class="sidebar-bottom">
+            StockMaster Yönetim Sistemi<br>
+            © 2026 Tüm hakları saklıdır.
+        </div>
+
     </aside>
 
     <main class="main">
 
         <header class="topbar">
+
             <div>
-                <h1>Genel Bakış</h1>
-                <p>StockMaster yönetim paneline hoş geldin.</p>
+                <h1 class="page-title">Genel Bakış</h1>
+                <p class="page-subtitle">
+                    İşletmenizin genel durumuna hoş geldiniz.
+                </p>
             </div>
 
             <div class="admin-area">
-                <div class="admin">
-                    {{ user.username }}
+
+                <div class="user-info">
+
+                    <div class="avatar">
+                        {{ user.username[0]|upper }}
+                    </div>
+
+                    <div>
+                        <div class="user-name">{{ user.username }}</div>
+                        <div class="user-role">Yönetici hesabı</div>
+                    </div>
+
                 </div>
 
                 <button
@@ -259,111 +665,235 @@
                     id="logoutButton"
                     type="button"
                 >
-                    Çıkış Yap
+                    ↪ Çıkış Yap
                 </button>
+
             </div>
+
         </header>
+
+        <h2 class="section-heading">Genel İstatistikler</h2>
 
         <section class="cards">
 
             <div class="card">
-                <p>Toplam Ürün</p>
-                <h2>{{ total_products }}</h2>
+
+                <div class="card-top">
+                    <p class="card-label">Toplam Ürün</p>
+                    <div class="card-icon icon-blue">▤</div>
+                </div>
+
+                <h2 class="card-value">{{ total_products }}</h2>
+
+                <p class="card-description">
+                    Sistemde kayıtlı ürün sayısı
+                </p>
+
             </div>
 
             <div class="card">
-                <p>Toplam Müşteri</p>
-                <h2>{{ total_customers }}</h2>
+
+                <div class="card-top">
+                    <p class="card-label">Toplam Müşteri</p>
+                    <div class="card-icon icon-purple">♙</div>
+                </div>
+
+                <h2 class="card-value">{{ total_customers }}</h2>
+
+                <p class="card-description">
+                    Sistemde kayıtlı müşteri sayısı
+                </p>
+
             </div>
 
             <div class="card">
-                <p>Toplam Sipariş</p>
-                <h2>{{ total_orders }}</h2>
+
+                <div class="card-top">
+                    <p class="card-label">Toplam Sipariş</p>
+                    <div class="card-icon icon-orange">▣</div>
+                </div>
+
+                <h2 class="card-value">{{ total_orders }}</h2>
+
+                <p class="card-description">
+                    Oluşturulmuş toplam sipariş
+                </p>
+
             </div>
 
             <div class="card">
-                <p>Toplam Satış</p>
-                <h2>{{ "%.2f"|format(total_sales) }} TL</h2>
+
+                <div class="card-top">
+                    <p class="card-label">Toplam Satış</p>
+                    <div class="card-icon icon-green">₺</div>
+                </div>
+
+                <h2 class="card-value">
+                    {{ "%.2f"|format(total_sales) }} TL
+                </h2>
+
+                <p class="card-description">
+                    İptal edilmeyen siparişlerin toplamı
+                </p>
+
             </div>
 
         </section>
+
+        <h2 class="section-heading">İşletme Özeti</h2>
 
         <section class="content">
 
             <div class="panel">
-                <h3>Son Siparişler</h3>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Sipariş No</th>
-                            <th>Müşteri</th>
-                            <th>Tutar</th>
-                            <th>Durum</th>
-                        </tr>
-                    </thead>
+                <div class="panel-header">
+                    <h3 class="panel-title">Son Siparişler</h3>
+                    <a href="/order-management" class="panel-link">
+                        Tümünü Gör →
+                    </a>
+                </div>
 
-                    <tbody>
-                        {% for order in recent_orders %}
-                        <tr>
-                            <td>#{{ order.id }}</td>
-                            <td>{{ order.customer.full_name }}</td>
-                            <td>{{ "%.2f"|format(order.total_amount) }} TL</td>
-                            <td>
-                                <span class="status">
-                                    {{ order.status }}
-                                </span>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="4">
-                                Henüz sipariş bulunmuyor.
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Sipariş No</th>
+                                <th>Müşteri</th>
+                                <th>Tutar</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for order in recent_orders %}
+
+                            <tr>
+
+                                <td class="order-number">
+                                    #{{ order.id }}
+                                </td>
+
+                                <td class="customer-name">
+                                    {{ order.customer.full_name }}
+                                </td>
+
+                                <td class="order-amount">
+                                    {{ "%.2f"|format(order.total_amount) }} TL
+                                </td>
+
+                                <td>
+                                    <span
+                                        class="status"
+                                        data-status="{{ order.status }}"
+                                    >
+                                        {{ order.status }}
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="4" class="empty-message">
+                                    Henüz sipariş bulunmuyor.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
             </div>
 
             <div class="panel">
-                <h3>Kritik Stok Uyarıları</h3>
 
-                {% for product in low_stock_products %}
-                <div class="stock-item">
-                    <span>{{ product.name }}</span>
-                    <span class="stock-count">
-                        {{ product.stock_quantity }} adet
-                    </span>
+                <div class="panel-header">
+                    <h3 class="panel-title">Kritik Stok Uyarıları</h3>
+                    <a href="/product-management" class="panel-link">
+                        Ürünlere Git →
+                    </a>
                 </div>
-                {% else %}
-                <p>Şu anda kritik stokta ürün bulunmuyor.</p>
-                {% endfor %}
+
+                <div class="stock-list">
+
+                    {% for product in low_stock_products %}
+
+                    <div class="stock-item">
+
+                        <div class="stock-product">
+
+                            <div class="stock-icon">📦</div>
+
+                            <div>
+                                <div class="stock-name">
+                                    {{ product.name }}
+                                </div>
+
+                                <div class="stock-label">
+                                    Stok seviyesi düşük
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <span class="stock-count">
+                            {{ product.stock_quantity }} adet
+                        </span>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="stock-empty">
+                        <div class="stock-empty-icon">✓</div>
+                        <p>Kritik stokta ürün bulunmuyor.</p>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
 
             </div>
 
         </section>
 
+        <footer class="footer">
+            StockMaster © 2026 | Stok ve Sipariş Yönetim Sistemi
+        </footer>
+
     </main>
 
-    <script>
-        document.getElementById("logoutButton").addEventListener("click", async function () {
-            try {
-                const response = await fetch("/auth/logout", {
-                    method: "POST"
-                });
+</div>
 
-                if (response.ok) {
-                    window.location.href = "/login";
-                } else {
-                    alert("Çıkış yapılırken bir hata oluştu.");
-                }
+<script>
+    document.getElementById("logoutButton").addEventListener("click", async function () {
 
-            } catch (error) {
-                alert("Sunucuya bağlanılamadı.");
+        try {
+
+            const response = await fetch("/auth/logout", {
+                method: "POST"
+            });
+
+            if (response.ok) {
+                window.location.href = "/login";
+            } else {
+                alert("Çıkış yapılırken bir hata oluştu.");
             }
-        });
-    </script>
+
+        } catch (error) {
+            alert("Sunucuya bağlanılamadı.");
+        }
+
+    });
+</script>
 
 </body>
 </html>

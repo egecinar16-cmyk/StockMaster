@@ -5,23 +5,21 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.product import Product
 from app.models.user import User
-from app.core.security import get_current_user
+from app.core.security import require_admin
 
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
 
-# Ürünleri sadece giriş yapan kullanıcı için listele
+# Ürünleri yalnızca yönetici listeleyebilir
 @router.get("/")
 def list_products(
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_admin)
 ):
-    products = db.query(Product).filter(
+    return db.query(Product).filter(
         Product.user_id == user.id
     ).all()
-
-    return products
 
 
 # Yeni ürün ekle
@@ -32,7 +30,7 @@ def create_product(
     price: float = Form(...),
     stock_quantity: int = Form(...),
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_admin)
 ):
     if price < 0 or stock_quantity < 0:
         raise HTTPException(
@@ -58,7 +56,7 @@ def create_product(
     }
 
 
-# Ürün bilgilerini sadece sahibi güncelleyebilir
+# Ürün güncelle
 @router.put("/{product_id}")
 def update_product(
     product_id: int,
@@ -67,7 +65,7 @@ def update_product(
     price: float = Form(...),
     stock_quantity: int = Form(...),
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_admin)
 ):
     product = db.query(Product).filter(
         Product.id == product_id,
@@ -100,12 +98,12 @@ def update_product(
     }
 
 
-# Ürünü sadece sahibi silebilir
+# Ürün sil
 @router.delete("/{product_id}")
 def delete_product(
     product_id: int,
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_admin)
 ):
     product = db.query(Product).filter(
         Product.id == product_id,
@@ -118,6 +116,18 @@ def delete_product(
             detail="Ürün bulunamadı."
         )
 
+    if db.query(Product).filter(
+        Product.id == product_id
+    ).first() and db.query(
+        __import__("app.models.order", fromlist=["Order"]).Order
+    ).filter(
+        __import__("app.models.order", fromlist=["Order"]).OrderItem.product_id == product_id
+    ).first():
+        raise HTTPException(
+            status_code=400,
+            detail="Bu ürün siparişlerde kullanıldığı için silinemez."
+        )
+
     db.delete(product)
     db.commit()
 
@@ -126,12 +136,12 @@ def delete_product(
     }
 
 
-# Sadece kullanıcının kritik stoktaki ürünlerini listele
+# Kritik stok kontrolü
 @router.get("/low-stock")
 def low_stock_products(
     threshold: int = 5,
     db: Session = Depends(get_db),
-    user: User = Depends(get_current_user)
+    user: User = Depends(require_admin)
 ):
     if threshold < 0:
         raise HTTPException(

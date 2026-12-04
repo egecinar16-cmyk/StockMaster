@@ -44,3 +44,16 @@ def get_current_user(
         )
 
     return user
+
+
+# Yalnızca yönetici hesaplarına izin ver
+def require_admin(
+    user: User = Depends(get_current_user)
+):
+    if user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Bu işlem için yönetici yetkisi gereklidir."
+        )
+
+    return user
