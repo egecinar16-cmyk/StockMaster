@@ -1,9 +1,13 @@
 
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, Form, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import get_db
 from app.models.product import Product
+from app.models.order import OrderItem
 from app.models.user import User
 from app.core.security import require_admin
 
@@ -27,28 +31,50 @@ def list_products(
 def create_product(
     name: str = Form(...),
     description: str = Form(""),
-    price: float = Form(...),
+    price: Decimal = Form(...),
     stock_quantity: int = Form(...),
     db: Session = Depends(get_db),
     user: User = Depends(require_admin)
 ):
-    if price < 0 or stock_quantity < 0:
+    name = name.strip()
+
+    if not name:
         raise HTTPException(
             status_code=400,
-            detail="Fiyat ve stok miktarı negatif olamaz."
+            detail="Ürün adı boş bırakılamaz."
+        )
+
+    if not price.is_finite() or price < 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Geçerli ve negatif olmayan bir fiyat girilmelidir."
+        )
+
+    if stock_quantity < 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Stok miktarı negatif olamaz."
         )
 
     product = Product(
         user_id=user.id,
         name=name,
-        description=description,
+        description=description.strip(),
         price=price,
         stock_quantity=stock_quantity
     )
 
-    db.add(product)
-    db.commit()
-    db.refresh(product)
+    try:
+        db.add(product)
+        db.commit()
+        db.refresh(product)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Ürün kaydedilirken bir veritabanı hatası oluştu."
+        )
 
     return {
         "message": "Ürün başarıyla eklendi!",
@@ -62,7 +88,7 @@ def update_product(
     product_id: int,
     name: str = Form(...),
     description: str = Form(""),
-    price: float = Form(...),
+    price: Decimal = Form(...),
     stock_quantity: int = Form(...),
     db: Session = Depends(get_db),
     user: User = Depends(require_admin)
@@ -78,22 +104,44 @@ def update_product(
             detail="Ürün bulunamadı."
         )
 
-    if price < 0 or stock_quantity < 0:
+    name = name.strip()
+
+    if not name:
         raise HTTPException(
             status_code=400,
-            detail="Fiyat ve stok negatif olamaz."
+            detail="Ürün adı boş bırakılamaz."
+        )
+
+    if not price.is_finite() or price < 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Geçerli ve negatif olmayan bir fiyat girilmelidir."
+        )
+
+    if stock_quantity < 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Stok miktarı negatif olamaz."
         )
 
     product.name = name
-    product.description = description
+    product.description = description.strip()
     product.price = price
     product.stock_quantity = stock_quantity
 
-    db.commit()
-    db.refresh(product)
+    try:
+        db.commit()
+        db.refresh(product)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Ürün güncellenirken bir veritabanı hatası oluştu."
+        )
 
     return {
-        "message": "Ürün güncellendi!",
+        "message": "Ürün başarıyla güncellendi!",
         "product": product
     }
 
@@ -116,20 +164,27 @@ def delete_product(
             detail="Ürün bulunamadı."
         )
 
-    if db.query(Product).filter(
-        Product.id == product_id
-    ).first() and db.query(
-        __import__("app.models.order", fromlist=["Order"]).Order
-    ).filter(
-        __import__("app.models.order", fromlist=["Order"]).OrderItem.product_id == product_id
-    ).first():
+    # Herhangi bir sipariş kaleminde kullanılmış mı kontrol et
+    order_item = db.query(OrderItem).filter(
+        OrderItem.product_id == product_id
+    ).first()
+
+    if order_item:
         raise HTTPException(
             status_code=400,
             detail="Bu ürün siparişlerde kullanıldığı için silinemez."
         )
 
-    db.delete(product)
-    db.commit()
+    try:
+        db.delete(product)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Ürün silinirken bir veritabanı hatası oluştu."
+        )
 
     return {
         "message": "Ürün başarıyla silindi!"

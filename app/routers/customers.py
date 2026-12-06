@@ -1,23 +1,43 @@
 
 from fastapi import APIRouter, Depends, Form, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 
 from app.database import get_db
 from app.models.customer import Customer
 from app.models.user import User
-from app.core.security import get_current_user, require_admin, hash_password
+from app.models.order import Order
+from app.core.security import require_admin, hash_password
 
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
 
 
-# Tüm müşterileri yalnızca yönetici görebilir
+# E-posta adresini standart hâle getir
+def normalize_email(email: str):
+    email = email.strip().lower() if email else ""
+
+    if not email:
+        return None
+
+    if "@" not in email or email.startswith("@") or email.endswith("@"):
+        raise HTTPException(
+            status_code=400,
+            detail="Geçerli bir e-posta adresi girilmelidir."
+        )
+
+    return email
+
+
+# Müşterileri yalnızca yönetici ve kendi kayıtları için listele
 @router.get("/")
 def list_customers(
     db: Session = Depends(get_db),
     user: User = Depends(require_admin)
 ):
-    return db.query(Customer).all()
+    return db.query(Customer).filter(
+        Customer.user_id == user.id
+    ).all()
 
 
 # Yeni müşteri ekle
@@ -30,17 +50,34 @@ def create_customer(
     db: Session = Depends(get_db),
     user: User = Depends(require_admin)
 ):
+    full_name = full_name.strip()
+    email = normalize_email(email)
+
+    if not full_name:
+        raise HTTPException(
+            status_code=400,
+            detail="Müşteri adı boş bırakılamaz."
+        )
+
     customer = Customer(
         user_id=user.id,
         full_name=full_name,
-        email=email.strip().lower() if email else None,
-        phone=phone,
-        address=address
+        email=email,
+        phone=phone.strip(),
+        address=address.strip()
     )
 
-    db.add(customer)
-    db.commit()
-    db.refresh(customer)
+    try:
+        db.add(customer)
+        db.commit()
+        db.refresh(customer)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Müşteri kaydedilirken bir veritabanı hatası oluştu."
+        )
 
     return {
         "message": "Müşteri başarıyla eklendi!",
@@ -72,7 +109,8 @@ def create_customer_account(
         )
 
     customer = db.query(Customer).filter(
-        Customer.id == customer_id
+        Customer.id == customer_id,
+        Customer.user_id == admin.id
     ).first()
 
     if not customer:
@@ -87,6 +125,16 @@ def create_customer_account(
             detail="Hesap oluşturmak için müşterinin e-posta adresi gereklidir."
         )
 
+    linked_account = db.query(User).filter(
+        User.customer_id == customer.id
+    ).first()
+
+    if linked_account:
+        raise HTTPException(
+            status_code=400,
+            detail="Bu müşterinin zaten bir giriş hesabı var."
+        )
+
     existing_account = db.query(User).filter(
         (User.username == username) |
         (User.email == customer.email)
@@ -98,16 +146,6 @@ def create_customer_account(
             detail="Bu kullanıcı adı veya e-posta başka bir hesapta kullanılıyor."
         )
 
-    linked_account = db.query(User).filter(
-        User.customer_id == customer.id
-    ).first()
-
-    if linked_account:
-        raise HTTPException(
-            status_code=400,
-            detail="Bu müşterinin zaten bir giriş hesabı var."
-        )
-
     account = User(
         username=username,
         email=customer.email,
@@ -116,8 +154,24 @@ def create_customer_account(
         customer_id=customer.id
     )
 
-    db.add(account)
-    db.commit()
+    try:
+        db.add(account)
+        db.commit()
+        db.refresh(account)
+
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Bu kullanıcı adı veya e-posta başka bir hesapta kullanılıyor."
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Müşteri hesabı oluşturulurken bir veritabanı hatası oluştu."
+        )
 
     return {
         "message": "Müşteri giriş hesabı başarıyla oluşturuldu.",
@@ -137,7 +191,8 @@ def update_customer(
     user: User = Depends(require_admin)
 ):
     customer = db.query(Customer).filter(
-        Customer.id == customer_id
+        Customer.id == customer_id,
+        Customer.user_id == user.id
     ).first()
 
     if not customer:
@@ -146,16 +201,64 @@ def update_customer(
             detail="Müşteri bulunamadı."
         )
 
-    customer.full_name = full_name
-    customer.email = email.strip().lower() if email else None
-    customer.phone = phone
-    customer.address = address
+    full_name = full_name.strip()
+    email = normalize_email(email)
 
-    db.commit()
-    db.refresh(customer)
+    if not full_name:
+        raise HTTPException(
+            status_code=400,
+            detail="Müşteri adı boş bırakılamaz."
+        )
+
+    linked_account = db.query(User).filter(
+        User.customer_id == customer.id
+    ).first()
+
+    if linked_account and not email:
+        raise HTTPException(
+            status_code=400,
+            detail="Giriş hesabı bulunan müşterinin e-posta adresi boş bırakılamaz."
+        )
+
+    if linked_account and email:
+        existing_email = db.query(User).filter(
+            User.email == email,
+            User.id != linked_account.id
+        ).first()
+
+        if existing_email:
+            raise HTTPException(
+                status_code=400,
+                detail="Bu e-posta adresi başka bir hesapta kullanılıyor."
+            )
+
+        linked_account.email = email
+
+    customer.full_name = full_name
+    customer.email = email
+    customer.phone = phone.strip()
+    customer.address = address.strip()
+
+    try:
+        db.commit()
+        db.refresh(customer)
+
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Bu e-posta adresi başka bir hesapta kullanılıyor."
+        )
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Müşteri güncellenirken bir veritabanı hatası oluştu."
+        )
 
     return {
-        "message": "Müşteri güncellendi!",
+        "message": "Müşteri başarıyla güncellendi!",
         "customer": customer
     }
 
@@ -168,7 +271,8 @@ def delete_customer(
     user: User = Depends(require_admin)
 ):
     customer = db.query(Customer).filter(
-        Customer.id == customer_id
+        Customer.id == customer_id,
+        Customer.user_id == user.id
     ).first()
 
     if not customer:
@@ -187,9 +291,28 @@ def delete_customer(
             detail="Bu müşterinin giriş hesabı var. Önce hesap bağlantısını kaldırmalısınız."
         )
 
-    db.delete(customer)
-    db.commit()
+    # Müşteriye bağlı herhangi bir sipariş varsa silme
+    linked_order = db.query(Order).filter(
+        Order.customer_id == customer.id
+    ).first()
+
+    if linked_order:
+        raise HTTPException(
+            status_code=400,
+            detail="Bu müşteriye ait siparişler bulunduğu için müşteri silinemez."
+        )
+
+    try:
+        db.delete(customer)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Müşteri silinirken bir veritabanı hatası oluştu."
+        )
 
     return {
-        "message": "Müşteri silindi!"
+        "message": "Müşteri başarıyla silindi!"
     }
